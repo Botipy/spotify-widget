@@ -1,14 +1,15 @@
 {
   "name": "spotify-widget",
   "productName": "Spotify Widget",
+  "desktopName": "com.botipy.spotifywidget.desktop",
   "version": "1.9.3",
   "description": "Minimalistyczna nakładka Spotify na pulpit",
   "main": "main.js",
   "author": "Botipy",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win --publish never"
+    "start": "electron . --ozone-platform=x11",
+    "dist": "electron-builder --publish never"
   },
   "build": {
     "appId": "com.botipy.spotifywidget",
@@ -20,6 +21,10 @@
       }
     ],
     "productName": "Spotify Widget",
+    "afterPack": "scripts/after-pack.js",
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
     "files": [
       "main.js",
       "preload.js",
@@ -37,6 +42,13 @@
       ],
       "icon": "assets/icon.ico",
       "artifactName": "Spotify-Widget-Setup-${version}.exe"
+    },
+    "linux": {
+      "target": "AppImage",
+      "syncDesktopName": true,
+      "category": "AudioVideo",
+      "icon": "assets/icon.png",
+      "artifactName": "Spotify-Widget-${version}-${arch}.AppImage"
     },
     "nsis": {
       "oneClick": true,

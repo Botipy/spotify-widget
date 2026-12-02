@@ -7,6 +7,11 @@ const crypto = require('crypto');
 // Stały folder danych (ustawienia + logowanie), niezależny od nazwy produktu i od instalatora
 app.setPath('userData', process.env.SW_DATA_DIR || path.join(app.getPath('appData'), 'spotify-widget'));
 
+const isLinux = process.platform === 'linux';
+const appImage = isLinux && app.isPackaged && path.isAbsolute(process.env.APPIMAGE || '') ? process.env.APPIMAGE : null;
+const isSupportedPackage = !!appImage || (app.isPackaged && process.platform === 'win32');
+const autostartFile = path.join(app.getPath('appData'), 'autostart', require('./package.json').desktopName);
+
 const REDIRECT_PORT = 8888;
 const REDIRECT_URI = `http://127.0.0.1:${REDIRECT_PORT}/callback`;
 const SCOPES = [
@@ -553,12 +558,54 @@ ipcMain.handle('lyrics:get', async (_e, q) => {
   return out;
 });
 
-// ---------- Ustawienia aplikacji (zakładki Zachowanie i System w panelu; te same opcje są w menu zasobnika) ----------
+function getOpenAtLogin() {
+  if (!isSupportedPackage) return false;
+  if (!isLinux) return app.getLoginItemSettings().openAtLogin;
+  try {
+    return !/^Hidden\s*=\s*true\s*$/m.test(fs.readFileSync(autostartFile, 'utf8'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error(error);
+    return false;
+  }
+}
+
+function quoteDesktopExec(value) {
+  const escaped = value.replace(/["`$\\]/g, '\\$&').replaceAll('\\', '\\\\')
+    .replaceAll('%', '%%').replaceAll('\n', '\\n').replaceAll('\r', '\\r').replaceAll('\t', '\\t');
+  return `"${escaped}"`;
+}
+
+function setOpenAtLogin(enabled, executable = appImage) {
+  if (!isSupportedPackage) return false;
+  if (!isLinux) {
+    app.setLoginItemSettings({ openAtLogin: enabled });
+    return true;
+  }
+
+  try {
+    if (enabled) {
+      // Desktop launchers can reject an Exec executable path containing '=' or '%'.
+      const exec = `/bin/sh -c ${quoteDesktopExec('exec "$0"')} ${quoteDesktopExec(executable)}`;
+      fs.mkdirSync(path.dirname(autostartFile), { recursive: true });
+      const temporaryFile = `${autostartFile}.tmp`;
+      fs.writeFileSync(temporaryFile, `[Desktop Entry]\nType=Application\nName=Spotify Widget\nExec=${exec}\n`);
+      fs.renameSync(temporaryFile, autostartFile);
+    } else {
+      fs.rmSync(autostartFile, { force: true });
+    }
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
 ipcMain.handle('app:get', () => ({
   version: app.getVersion(),
-  packaged: app.isPackaged,                       // autostart i aktualizacje działają tylko w zainstalowanej wersji
+  canOpenAtLogin: isSupportedPackage,
+  canUpdate: !!autoUpdater,
   onTop: store.onTop !== false,
-  openAtLogin: app.isPackaged ? app.getLoginItemSettings().openAtLogin : false,
+  openAtLogin: getOpenAtLogin(),
   autoUpdateOnStart: store.autoUpdateOnStart !== false,
   updateReady,
   loggedIn: !!tokens,
@@ -566,14 +613,14 @@ ipcMain.handle('app:get', () => ({
 ipcMain.handle('app:set', (_e, key, value) => {
   const v = !!value;
   if (key === 'onTop') setOnTop(v);
-  else if (key === 'openAtLogin') { if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: v }); }
-  else if (key === 'autoUpdateOnStart') { store.autoUpdateOnStart = v; saveStore(); }
+  else if (key === 'openAtLogin') { if (!setOpenAtLogin(v)) return false; }
+  else if (key === 'autoUpdateOnStart' && autoUpdater) { store.autoUpdateOnStart = v; saveStore(); }
   else return false;
   buildTrayMenu(); // synchronizuj zaznaczenia w menu zasobnika
   return true;
 });
 ipcMain.handle('app:checkUpdates', () => {
-  if (!autoUpdater) return { ok: false, error: L('updOnlyInstalled') };
+  if (!autoUpdater) return { ok: false, error: L('packagedOnly') };
   manualCheck = true;
   autoUpdater.checkForUpdates().catch(() => say(L('updCheckFail')));
   return { ok: true };
@@ -598,7 +645,22 @@ function openSettings() {
   settingsWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
   settingsWin.on('closed', () => { settingsWin = null; });
 }
-ipcMain.handle('win:hide', () => win && win.hide());
+function hideWidget() {
+  if (isLinux) win.minimize();
+  else win.hide();
+}
+
+function showWidget() {
+  if (win.isMinimized()) win.restore();
+  else win.show();
+}
+
+function toggleWidget() {
+  if (win.isVisible() && !win.isMinimized()) hideWidget();
+  else showWidget();
+}
+
+ipcMain.handle('win:hide', () => { if (win) hideWidget(); });
 ipcMain.handle('win:quit', () => app.quit());
 ipcMain.handle('win:openUrl', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
@@ -624,17 +686,25 @@ function createWindow() {
   const pos = startPosition();
   const s = curSize();
   win = new BrowserWindow({
-    x: pos.x, y: pos.y, width: s.w, height: s.h,
+    ...(isLinux ? {} : { x: pos.x, y: pos.y }), width: s.w, height: s.h,
     frame: false, transparent: true, resizable: false, maximizable: false,
-    skipTaskbar: true, hasShadow: false, show: false,
+    skipTaskbar: !isLinux, hasShadow: false, show: false,
     alwaysOnTop: store.onTop !== false,
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   if (store.onTop !== false) win.setAlwaysOnTop(true, 'floating');
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
-  win.on('moved', () => { const b = win.getBounds(); store.bounds = { x: b.x, y: b.y }; saveStore(); });
+  // X11 window managers can override the initial position when mapping the window.
+  win.once('ready-to-show', () => {
+    win.show();
+    if (isLinux) win.setPosition(pos.x, pos.y);
+  });
+  win.on(isLinux ? 'move' : 'moved', () => { const b = win.getBounds(); store.bounds = { x: b.x, y: b.y }; saveStore(); });
+  win.on('closed', () => {
+    win = null;
+    if (settingsWin && !settingsWin.isDestroyed()) settingsWin.close();
+  });
 }
 
 // ---------- Autoaktualizacje (GitHub Releases) ----------
@@ -644,10 +714,13 @@ let manualCheck = false;
 const say = (m) => { for (const w of [win, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send('update:status', m); };
 
 function setupUpdater() {
-  if (!app.isPackaged) return; // tylko w zainstalowanej wersji
+  if (!isSupportedPackage) return;
   ({ autoUpdater } = require('electron-updater'));
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  if (appImage) autoUpdater.on('appimage-filename-updated', (file) => {
+    if (getOpenAtLogin()) setOpenAtLogin(true, file);
+  });
   // Faza startowa: pierwsze sprawdzenie po uruchomieniu (np. z autostartu Windowsa).
   // Jeśli jest nowsza wersja, instalujemy ją i restartujemy automatycznie. Późniejsze sprawdzenia
   // (co 6 h) nie przerywają słuchania: instalują dopiero po zamknięciu albo z menu.
@@ -695,14 +768,14 @@ function setupUpdater() {
 function buildTrayMenu() {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: L('trayToggle'), click: () => (win.isVisible() ? win.hide() : win.show()) },
+    { label: L('trayToggle'), click: toggleWidget },
     { label: L('traySettings'), click: () => openSettings() },
     { label: L('trayOnTop'), type: 'checkbox', checked: store.onTop !== false, click: (m) => setOnTop(m.checked) },
-    { label: L('trayAutostart'), type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
-      click: (m) => app.setLoginItemSettings({ openAtLogin: m.checked }) },
+    { label: L('autostart'), type: 'checkbox', enabled: isSupportedPackage, checked: getOpenAtLogin(),
+      click: (m) => { setOpenAtLogin(m.checked); buildTrayMenu(); } },
     { type: 'separator' },
     { label: L('trayVersion', { v: app.getVersion() }), enabled: false },
-    { label: L('trayAutoUpd'), type: 'checkbox', checked: store.autoUpdateOnStart !== false,
+    { label: L('trayAutoUpd'), type: 'checkbox', enabled: !!autoUpdater, checked: store.autoUpdateOnStart !== false,
       click: (m) => { store.autoUpdateOnStart = m.checked; saveStore(); } },
     updateReady
       ? { label: L('trayInstall'), click: () => autoUpdater.quitAndInstall(true, true) }
@@ -716,7 +789,7 @@ function buildTrayMenu() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.on('second-instance', () => { if (win) { showWidget(); win.focus(); } });
   app.whenReady().then(() => {
     loadStore();
     I18N.setLang(getSettings().lang);
@@ -724,7 +797,7 @@ if (!app.requestSingleInstanceLock()) {
     createWindow();
     tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'assets', 'icon.png')).resize({ width: 16, height: 16 }));
     tray.setToolTip('Spotify Widget');
-    tray.on('click', () => (win.isVisible() ? win.hide() : win.show()));
+    tray.on('click', toggleWidget);
     setupUpdater();
     buildTrayMenu();
   });
