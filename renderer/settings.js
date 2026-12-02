@@ -138,19 +138,21 @@ async function loadApp() {
   appState = await sp.appGet();
   document.querySelectorAll('.sw[data-app]').forEach((c) => { c.checked = !!appState[c.dataset.app]; });
   $('verTitle').textContent = L('version', { v: appState.version });
-  // autostart i aktualizacje działają tylko w zainstalowanej wersji (nie przy uruchomieniu z folderu projektu)
-  document.querySelector('.sw[data-app="openAtLogin"]').disabled = !appState.packaged;
-  $('loginNote').textContent = appState.packaged ? L('autostartSub') : L('autostartOnlyInst');
-  $('updBtn').disabled = !appState.packaged;
+  document.querySelector('.sw[data-app="openAtLogin"]').disabled = !appState.canOpenAtLogin;
+  $('loginNote').textContent = appState.canOpenAtLogin ? L('autostartSub') : L('packagedOnly');
+  document.querySelector('.sw[data-app="autoUpdateOnStart"]').disabled = !appState.canUpdate;
+  $('updBtn').disabled = !appState.canUpdate;
   $('updBtn').textContent = appState.updateReady ? L('installRestart') : L('checkUpd');
   $('updBtn').classList.toggle('go', !!appState.updateReady);
-  if (!appState.packaged) $('updMsg').textContent = L('updOnlyInstalledSub');
+  if (!appState.canUpdate) $('updMsg').textContent = L('packagedOnly');
   else if (appState.updateReady) $('updMsg').textContent = L('updReadySub');
   else $('updMsg').textContent = L('versionSub');
   $('accMsg').textContent = appState.loggedIn ? L('accIn') : L('accOut');
   $('logoutBtn').disabled = !appState.loggedIn;
 }
-document.querySelectorAll('.sw[data-app]').forEach((c) => { c.onchange = () => sp.appSet(c.dataset.app, c.checked); });
+document.querySelectorAll('.sw[data-app]').forEach((c) => {
+  c.onchange = async () => { if (!await sp.appSet(c.dataset.app, c.checked)) await loadApp(); };
+});
 $('updBtn').onclick = async () => {
   if (appState && appState.updateReady) { sp.appInstallUpdate(); return; }
   $('updMsg').textContent = L('checking');

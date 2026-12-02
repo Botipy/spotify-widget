@@ -2,7 +2,7 @@
 
 # Spotify Widget
 
-**A tiny, always-on-top Spotify player for your Windows desktop.**
+**A tiny, always-on-top Spotify player for Windows and Linux.**
 
 English · [Polski ↓](#polski)
 
@@ -14,9 +14,9 @@ English · [Polski ↓](#polski)
 
 # English
 
-A minimal Spotify overlay (Windows, Electron): cover art, title, artist, a seekable progress bar,
+A minimal Spotify overlay (Windows and Linux, Electron): cover art, title, artist, a seekable progress bar,
 play/pause/skip, shuffle, volume, a one-click playlist browser, a like button, a built-in Pomodoro timer
-and **12 visual presets in 2 layouts**. It lives in the system tray, starts with Windows and updates itself.
+and **12 visual presets in 2 layouts**. It lives in the system tray, can start at login and updates itself.
 
 ![Cycling through the presets](docs/img/demo.gif)
 
@@ -30,7 +30,7 @@ and **12 visual presets in 2 layouts**. It lives in the system tray, starts with
 - **Pomodoro timer** that runs in the background, with presets (25/5, 45/15, 50/10, 90/20), sounds and optional focus music.
 - **Synced lyrics** (optional, off by default): the current line of the song shows under the title, animates in and lights up word by word in time with the music. Lines that do not fit are split into short parts that follow the song, so nothing is ever cut off. Lyrics come from the free [LRCLIB](https://lrclib.net) service, which receives only the track name, artist, album and length. Turn it on in *Settings → Behavior*.
 - **English and Polish** interface (switch it in *Settings → Behavior*).
-- **Tray icon**, always on top, launch with Windows, automatic updates from GitHub Releases.
+- **Tray icon**, always on top, launch at login, automatic updates from GitHub Releases.
 
 ![Synced lyrics in the minimal layout](docs/img/lyrics.gif)
 
@@ -62,6 +62,8 @@ and **12 visual presets in 2 layouts**. It lives in the system tray, starts with
 
 ## Install
 
+### Windows
+
 1. Open the **Releases** tab of this repo and download `Spotify-Widget-Setup-x.y.z.exe`.
 2. Run it. It installs without questions and starts right away (Windows SmartScreen may warn you because the file is
    not code-signed: **More info → Run anyway**).
@@ -69,9 +71,22 @@ and **12 visual presets in 2 layouts**. It lives in the system tray, starts with
 
 Uninstall: **Settings → Apps → Spotify Widget**.
 
+### Linux (x86-64)
+
+Download `Spotify-Widget-x.y.z-x86_64.AppImage` from [Releases](https://github.com/Botipy/spotify-widget/releases) once a Linux build is listed. Make it executable and launch it.
+
+```bash
+chmod +x Spotify-Widget-x.y.z-x86_64.AppImage
+./Spotify-Widget-x.y.z-x86_64.AppImage
+```
+
+The widget uses X11, or XWayland in a Wayland session, to keep the panel on top and restore its position. If the AppImage cannot mount through FUSE, run it with `--appimage-extract-and-run`.
+
+Use **Settings → Behavior → Launch at login** to start it with your desktop. If you move the AppImage, open it from its new location and toggle that setting off and back on. The close button minimizes the panel to the taskbar on Linux.
+
 ## Updates
 
-The installed app checks **Releases** on start and every 6 hours. When there is a newer version it downloads it in the
+The Windows installer and Linux AppImage check **Releases** on start and every 6 hours. When there is a newer version the app downloads it in the
 background and installs it when you quit (or right away from the tray menu: **Install update and restart**). By default it also
 installs and restarts automatically at startup (toggle: **Update automatically on start**). Manual check: right-click the tray icon →
 **Check for updates**. Auto-updates need a public repo.
@@ -89,7 +104,7 @@ Spotify requires your own app to control playback:
 
 ## Sharing with a friend
 
-The installer is self-contained, so just send the link to **Releases** or the `.exe` itself (about 115 MB). It contains no accounts or keys,
+The installer and AppImage are self-contained, so send the link to **Releases** or share the file for your friend's system. The files contain no accounts or keys,
 everybody signs in on their own. Your friend has two options:
 
 1. **Their own Spotify app** (easiest, about 5 minutes): the steps from “First sign-in”.
@@ -117,14 +132,14 @@ everybody signs in on their own. Your friend has two options:
   (Spotify does not expose the tracks of other people's playlists, DJ and mixes).
 - **Dragging**: grab the grip dots or the cover. The position is remembered.
 - **Pomodoro**: enable it in *Settings → Pomodoro*; a clock icon then switches between music and the timer.
-- **Tray icon**: show/hide, always on top, launch with Windows, sign out, quit.
+- **Tray icon**: show/hide, always on top, launch at login, sign out, quit.
 
 ## Development
 
 ```bash
-npm install
+npm ci
 npm start          # run in dev mode
-npm run dist       # build the installer into dist/
+npm run dist       # build the Windows installer or Linux AppImage into dist/
 ```
 
 ## License
@@ -137,9 +152,9 @@ MIT, see [LICENSE](LICENSE).
 
 # Polski
 
-Minimalistyczna nakładka Spotify na pulpit (Windows, Electron): okładka, tytuł, wykonawca, pasek postępu z przewijaniem,
+Minimalistyczna nakładka Spotify na pulpit (Windows i Linux, Electron): okładka, tytuł, wykonawca, pasek postępu z przewijaniem,
 play/pauza/skip, losowo, głośność, szybki wybór playlist, serduszko, wbudowany timer Pomodoro i **12 presetów wyglądu w 2 układach**.
-Siedzi w zasobniku, startuje z Windowsem i sama się aktualizuje.
+Siedzi w zasobniku, może startować po zalogowaniu i sama się aktualizuje.
 
 [English ↑](#english)
 
@@ -153,9 +168,11 @@ Siedzi w zasobniku, startuje z Windowsem i sama się aktualizuje.
 - **Timer Pomodoro** działający w tle, z presetami (25/5, 45/15, 50/10, 90/20), dźwiękami i opcjonalną muzyką do pracy.
 - **Napisy do utworów** (opcjonalne, domyślnie wyłączone): aktualna linijka piosenki pokazuje się pod tytułem, delikatnie wjeżdża i zapala się słowo po słowie w rytm muzyki. Linijki, które się nie mieszczą, dzielą się na krótkie części zmieniane w rytm utworu, więc nic nie jest ucinane. Teksty pochodzą z darmowej usługi [LRCLIB](https://lrclib.net), która dostaje tylko tytuł, wykonawcę, album i długość utworu. Włączysz je w *Ustawienia → Zachowanie*.
 - **Interfejs po angielsku i polsku** (przełączasz w *Ustawienia → Zachowanie*).
-- **Ikona w zasobniku**, zawsze na wierzchu, start z Windowsem, autoaktualizacje z GitHub Releases.
+- **Ikona w zasobniku**, zawsze na wierzchu, start po zalogowaniu, autoaktualizacje z GitHub Releases.
 
 ## Instalacja (dla użytkownika)
+
+### Windows
 
 1. Wejdź w zakładkę **Releases** tego repo i pobierz `Spotify-Widget-Setup-x.y.z.exe`.
 2. Uruchom plik. Instaluje się bez pytań i od razu startuje (Windows SmartScreen może
@@ -164,9 +181,22 @@ Siedzi w zasobniku, startuje z Windowsem i sama się aktualizuje.
 
 Odinstalowanie: **Ustawienia → Aplikacje → Spotify Widget**.
 
+### Linux (x86-64)
+
+Gdy wersja linuksowa pojawi się w [Releases](https://github.com/Botipy/spotify-widget/releases), pobierz plik `Spotify-Widget-x.y.z-x86_64.AppImage`. Nadaj mu uprawnienie do wykonywania i uruchom go.
+
+```bash
+chmod +x Spotify-Widget-x.y.z-x86_64.AppImage
+./Spotify-Widget-x.y.z-x86_64.AppImage
+```
+
+Widget używa X11, a w sesji Wayland korzysta z XWayland, żeby utrzymać panel na wierzchu i odtworzyć jego pozycję. Jeśli FUSE nie może zamontować AppImage, uruchom plik z opcją `--appimage-extract-and-run`.
+
+Autostart włączysz w **Ustawienia → Zachowanie → Uruchamiaj po zalogowaniu**. Po przeniesieniu AppImage uruchom go z nowej lokalizacji, wyłącz autostart i włącz go ponownie. Przycisk zamknięcia na Linuksie minimalizuje panel do paska zadań.
+
 ## Aktualizacje
 
-Zainstalowana wersja sama sprawdza **Releases** przy starcie i co 6 godzin. Gdy jest nowsza,
+Instalator Windows i AppImage na Linuksie sprawdzają **Releases** przy starcie i co 6 godzin. Gdy pojawi się nowsza wersja, widget
 pobiera ją w tle i instaluje po zamknięciu aplikacji (albo od razu z menu w zasobniku:
 **Zainstaluj aktualizację i zrestartuj**). Domyślnie przy starcie instaluje i restartuje się sama
 (przełącznik: **Aktualizuj automatycznie przy starcie**). Ręcznie: prawy klik na ikonie → **Sprawdź aktualizacje**.
@@ -186,9 +216,7 @@ Spotify wymaga własnej aplikacji, żeby sterować odtwarzaniem:
 
 ## Udostępnianie znajomemu
 
-Instalator jest samodzielny (zawiera wszystko), więc wystarczy wysłać link do **Releases**
-albo sam plik `.exe` (ok. 115 MB). W instalatorze nie ma żadnych kont ani kluczy, każdy loguje się
-sam. Znajomy ma dwie opcje:
+Wyślij link do **Releases** albo plik dla systemu znajomego. Instalator i AppImage nie zawierają kont ani kluczy. Znajomy loguje się sam i ma dwie opcje:
 
 1. **Własna aplikacja Spotify** (najprościej, ok. 5 minut): kroki z sekcji „Pierwsze logowanie”.
 2. **Cudzy Client ID** (np. Twój): właściciel aplikacji musi w dashboardzie, w zakładce
@@ -217,14 +245,14 @@ sam. Znajomy ma dwie opcje:
   Działa dla Twoich i współdzielonych playlist oraz Polubionych (Spotify nie udostępnia utworów playlist cudzych, DJ-a i miksów).
 - **Przeciąganie**: złap za kropki uchwytu albo okładkę. Pozycja jest zapamiętywana.
 - **Pomodoro**: włącz w *Ustawienia → Pomodoro*; ikona zegara przełącza wtedy muzykę i timer.
-- **Ikona w zasobniku**: pokaż/ukryj, zawsze na wierzchu, start z Windowsem, wylogowanie, zamknij.
+- **Ikona w zasobniku**: pokaż/ukryj, zawsze na wierzchu, start po zalogowaniu, wylogowanie, zamknij.
 
 ## Dla developerów
 
 ```bash
-npm install
+npm ci
 npm start          # uruchom w trybie dev
-npm run dist       # zbuduj instalator do folderu dist/
+npm run dist       # zbuduj instalator Windows lub AppImage w folderze dist/
 ```
 
 ## Licencja
