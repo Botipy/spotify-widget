@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const crypto = require('crypto');
+const { promisify } = require('node:util');
 
 // Stały folder danych (ustawienia + logowanie), niezależny od nazwy produktu i od instalatora
 app.setPath('userData', process.env.SW_DATA_DIR || path.join(app.getPath('appData'), 'spotify-widget'));
@@ -645,22 +646,44 @@ function openSettings() {
   settingsWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
   settingsWin.on('closed', () => { settingsWin = null; });
 }
-function hideWidget() {
-  if (isLinux) win.minimize();
-  else win.hide();
+function skipX11Taskbar(windowId) {
+  return new Promise((resolve, reject) => {
+    const client = require('x11').createClient({ disableBigRequests: true }, async (error) => {
+      if (error) return reject(error);
+      try {
+        const internAtom = promisify(client.InternAtom.bind(client));
+        const [state, skipTaskbar, geometry] = await Promise.all([
+          internAtom(false, '_NET_WM_STATE'),
+          internAtom(false, '_NET_WM_STATE_SKIP_TASKBAR'),
+          promisify(client.GetGeometry.bind(client))(windowId),
+        ]);
+        const sendMessage = promisify(client.SendClientMessage.bind(client));
+        // EWMH expects an add request from a normal application for mapped windows.
+        await sendMessage(geometry.windowid, windowId, state, 32, [1, skipTaskbar, 0, 1]);
+        resolve();
+      } catch (error) {
+        reject(error);
+      } finally {
+        client.terminate();
+      }
+    });
+    client.once('error', reject);
+  });
 }
 
-function showWidget() {
-  if (win.isMinimized()) win.restore();
-  else win.show();
+function showWidget(position = win.getBounds()) {
+  const hidden = !win.isVisible();
+  win.show();
+  // X11 window managers can override the position when mapping the window.
+  if (isLinux && hidden) win.setPosition(position.x, position.y);
 }
 
 function toggleWidget() {
-  if (win.isVisible() && !win.isMinimized()) hideWidget();
+  if (win.isVisible()) win.hide();
   else showWidget();
 }
 
-ipcMain.handle('win:hide', () => { if (win) hideWidget(); });
+ipcMain.handle('win:hide', () => win && win.hide());
 ipcMain.handle('win:quit', () => app.quit());
 ipcMain.handle('win:openUrl', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
@@ -688,17 +711,18 @@ function createWindow() {
   win = new BrowserWindow({
     ...(isLinux ? {} : { x: pos.x, y: pos.y }), width: s.w, height: s.h,
     frame: false, transparent: true, resizable: false, maximizable: false,
-    skipTaskbar: !isLinux, hasShadow: false, show: false,
+    skipTaskbar: true, hasShadow: false, show: false,
     alwaysOnTop: store.onTop !== false,
     icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   if (store.onTop !== false) win.setAlwaysOnTop(true, 'floating');
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  // X11 window managers can override the initial position when mapping the window.
-  win.once('ready-to-show', () => {
-    win.show();
-    if (isLinux) win.setPosition(pos.x, pos.y);
+  win.once('ready-to-show', () => showWidget(pos));
+  if (isLinux) win.on('show', () => {
+    skipX11Taskbar(win.getNativeWindowHandle().readUInt32LE()).catch((error) => {
+      console.error('Could not hide the widget from the taskbar:', error);
+    });
   });
   win.on(isLinux ? 'move' : 'moved', () => { const b = win.getBounds(); store.bounds = { x: b.x, y: b.y }; saveStore(); });
   win.on('closed', () => {
