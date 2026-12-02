@@ -27,7 +27,7 @@
       likeFail: 'Could not change the like', likedAdded: 'Added to Liked Songs', likedRemoved: 'Removed from Liked Songs',
       pomoLong: 'Long break', pomoShort: 'Break · ', pomoSession: 'Session ', exTrack: 'Example track', exArtist: 'Artist, Guest', exPlaylist: 'Playlist {n}',
       // --- HTML widgetu ---
-      gripTip: 'Hold and drag to move', hide: 'Hide', loginHint: 'Paste the <b>Client ID</b> from <a href="#" id="devlink">developer.spotify.com</a> and add this Redirect URI there:',
+      gripTip: 'Hold and drag to move', hide: 'Hide to tray', loginHint: 'Paste the <b>Client ID</b> from <a href="#" id="devlink">developer.spotify.com</a> and add this Redirect URI there:',
       clickCopy: 'Click to copy', signIn: 'Sign in', searchPh: 'Search or paste a link…', pomodoro: 'Pomodoro', settingsTip: 'Appearance & settings',
       shuffle: 'Shuffle', prev: 'Previous', playPause: 'Play / pause', next: 'Next', volume: 'Volume', hoverCover: 'Hover over a cover to see its name',
       backToMusic: 'Back to music', modeFocus: 'Focus', modeShortLong: 'Short break', modeShort: 'Short', modeLongLong: 'Long break', modeLong: 'Long',
@@ -83,7 +83,7 @@
       consent: 'Spotify prosi o dodatkową zgodę (polubione). Otwieram przeglądarkę…', consentFail: 'Nie udało się nadać zgody',
       likeFail: 'Nie udało się zmienić polubienia', likedAdded: 'Dodano do polubionych', likedRemoved: 'Usunięto z polubionych',
       pomoLong: 'Długa przerwa', pomoShort: 'Przerwa · ', pomoSession: 'Sesja ', exTrack: 'Przykładowy utwór', exArtist: 'Wykonawca, Gość', exPlaylist: 'Playlista {n}',
-      gripTip: 'Przytrzymaj i przeciągnij, żeby przesunąć', hide: 'Ukryj', loginHint: 'Wklej <b>Client ID</b> z <a href="#" id="devlink">developer.spotify.com</a> i dodaj tam Redirect URI:',
+      gripTip: 'Przytrzymaj i przeciągnij, żeby przesunąć', hide: 'Ukryj do zasobnika', loginHint: 'Wklej <b>Client ID</b> z <a href="#" id="devlink">developer.spotify.com</a> i dodaj tam Redirect URI:',
       clickCopy: 'Kliknij, żeby skopiować', signIn: 'Zaloguj', searchPh: 'Szukaj lub wklej link…', pomodoro: 'Pomodoro', settingsTip: 'Wygląd i ustawienia',
       shuffle: 'Losowo', prev: 'Poprzedni', playPause: 'Odtwórz / pauza', next: 'Następny', volume: 'Głośność', hoverCover: 'Najedź na okładkę, aby zobaczyć nazwę',
       backToMusic: 'Wróć do muzyki', modeFocus: 'Focus', modeShortLong: 'Krótka przerwa', modeShort: 'Krótka', modeLongLong: 'Długa przerwa', modeLong: 'Długa',

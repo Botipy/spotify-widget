@@ -82,7 +82,7 @@ chmod +x Spotify-Widget-x.y.z-x86_64.AppImage
 
 The widget uses X11, or XWayland in a Wayland session, to keep the panel on top and restore its position. If the AppImage cannot mount through FUSE, run it with `--appimage-extract-and-run`.
 
-Use **Settings → Behavior → Launch at login** to start it with your desktop. If you move the AppImage, open it from its new location and toggle that setting off and back on. The close button minimizes the panel to the taskbar on Linux.
+Use **Settings → Behavior → Launch at login** to start it with your desktop. If you move the AppImage, open it from its new location and toggle that setting off and back on. The close button hides the panel. To bring it back, use the tray icon or launch the AppImage again.
 
 ## Updates
 
@@ -192,7 +192,7 @@ chmod +x Spotify-Widget-x.y.z-x86_64.AppImage
 
 Widget używa X11, a w sesji Wayland korzysta z XWayland, żeby utrzymać panel na wierzchu i odtworzyć jego pozycję. Jeśli FUSE nie może zamontować AppImage, uruchom plik z opcją `--appimage-extract-and-run`.
 
-Autostart włączysz w **Ustawienia → Zachowanie → Uruchamiaj po zalogowaniu**. Po przeniesieniu AppImage uruchom go z nowej lokalizacji, wyłącz autostart i włącz go ponownie. Przycisk zamknięcia na Linuksie minimalizuje panel do paska zadań.
+Autostart włączysz w **Ustawienia → Zachowanie → Uruchamiaj po zalogowaniu**. Po przeniesieniu AppImage uruchom go z nowej lokalizacji, wyłącz autostart i włącz go ponownie. Przycisk zamknięcia ukrywa panel. Aby go przywrócić, kliknij ikonę w zasobniku lub ponownie uruchom AppImage.
 
 ## Aktualizacje
 
