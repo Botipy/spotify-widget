@@ -5,6 +5,10 @@ $ErrorActionPreference = 'Stop'
 $version = (Select-String -Path "$PSScriptRoot\Cargo.toml" -Pattern '^version = "(.+)"$').Matches[0].Groups[1].Value
 if ($Tag -and $Tag -ne "v$version") { throw "Tag $Tag nie zgadza sie z wersja w Cargo.toml ($version)" }
 
+# Linux (Electron) bierze wersję z package.json: oba wydania muszą mieć ten sam numer
+$node = (Get-Content "$PSScriptRoot\..\package.json" -Raw | ConvertFrom-Json).version
+if ($node -ne $version) { throw "package.json ma wersje $node, a Cargo.toml $version" }
+
 New-Item -ItemType Directory -Force $Out | Out-Null
 $name = "Spotify-Widget-Setup-$version.exe"
 Copy-Item "$PSScriptRoot\target\release\spotify-widget.exe" "$Out\$name" -Force

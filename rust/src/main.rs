@@ -229,7 +229,9 @@ impl App {
             "lyrics:get" => lyrics::handle(&self.sp, &self.lyrics, &arg(0)),
             "app:get" => json!({
                 "version": VERSION,
-                "packaged": self.installed, // podgląd z folderu projektu: bez autostartu i aktualizacji
+                // podgląd z folderu projektu: bez autostartu i aktualizacji
+                "canOpenAtLogin": self.installed,
+                "canUpdate": self.installed,
                 "onTop": self.store().flag("onTop", true),
                 "openAtLogin": self.installed && self.autostart(),
                 "autoUpdateOnStart": self.store().flag("autoUpdateOnStart", true),
@@ -240,17 +242,13 @@ impl App {
                 let v = arg(1).as_bool().unwrap_or(false);
                 match text(0).as_str() {
                     "onTop" => { self.store().set("onTop", json!(v)); self.send(Ui::OnTop(v)); }
-                    "openAtLogin" => {
-                        if self.installed {
-                            winutil::set_autostart(&install::run_key(), &paths::installed_exe(), v);
-                        }
-                    }
-                    "autoUpdateOnStart" => self.store().set("autoUpdateOnStart", json!(v)),
+                    "openAtLogin" if self.installed => winutil::set_autostart(&install::run_key(), &paths::installed_exe(), v),
+                    "autoUpdateOnStart" if self.installed => self.store().set("autoUpdateOnStart", json!(v)),
                     _ => return json!(false),
                 }
                 json!(true)
             }
-            "app:checkUpdates" if !self.installed => json!({ "ok": false, "error": self.tr("updOnlyInstalled") }),
+            "app:checkUpdates" if !self.installed => json!({ "ok": false, "error": self.tr("packagedOnly") }),
             "app:checkUpdates" => { self.update_cycle(true, false); json!({ "ok": true }) }
             "app:installUpdate" => json!(self.install_ready()),
             "app:logout" => { self.logout(); json!(true) }
@@ -523,10 +521,10 @@ fn main() {
                 item(1, a.tr("trayToggle").into(), false, true),
                 item(2, a.tr("traySettings").into(), false, true),
                 item(3, a.tr("trayOnTop").into(), a.store().flag("onTop", true), true),
-                item(4, a.tr("trayAutostart").into(), a.installed && a.autostart(), a.installed),
+                item(4, a.tr("autostart").into(), a.installed && a.autostart(), a.installed),
                 sep(),
                 item(9, format!("{} {VERSION}", a.tr("trayVersion")), false, false),
-                item(7, a.tr("trayAutoUpd").into(), a.store().flag("autoUpdateOnStart", true), true),
+                item(7, a.tr("trayAutoUpd").into(), a.store().flag("autoUpdateOnStart", true), a.installed),
                 if a.update_ready.lock().unwrap().is_some() {
                     item(8, a.tr("trayInstall").into(), false, true)
                 } else {
@@ -567,6 +565,13 @@ fn main() {
 
     event_loop.run(move |event, target, flow| {
         *flow = save_position.map_or(ControlFlow::Wait, ControlFlow::WaitUntil);
+        // zabezpieczenie: okno bez mostu window.sp byłoby martwe, więc raz je przeładuj
+        if let Event::UserEvent(Ui::Loaded(which)) = &event {
+            let v = if *which == Which::Main { Some(&main) } else { settings.as_ref() };
+            if let Some(v) = v {
+                let _ = v.web.evaluate_script("if (!window.__sp && !sessionStorage.swRetry) { sessionStorage.swRetry = 1; location.reload(); }");
+            }
+        }
         match event {
             Event::UserEvent(e) => match e {
                 Ui::Reply(which, id, value) => {
