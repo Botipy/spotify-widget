@@ -4,3 +4,7 @@ dist/
 .DS_Store
 CLAUDE.md
 notatki/
+
+# build Rusta
+/rust/target/
+/rust/dist/

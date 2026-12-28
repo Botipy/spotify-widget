@@ -559,8 +559,8 @@ function lyBuild(words) {
   return el;
 }
 function lyricLoop() {
+  if (!lyricsOn && !lyShown) { setTimeout(lyricLoop, 400); return; } // napisy wyłączone: nie budzimy procesora 60 razy na sekundę
   requestAnimationFrame(lyricLoop);
-  if (!lyricsOn && !lyShown) return;
   const a = $('artist');
   const lines = lyrics.lines;
   let want = lyricsOn && !noticeText && !!st && !!lines && lyrics.uri === st.uri;

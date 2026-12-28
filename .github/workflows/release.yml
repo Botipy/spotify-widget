@@ -11,27 +11,27 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run dist
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Package
+        shell: pwsh
+        run: ./package.ps1 -Tag "${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}"
       - uses: actions/upload-artifact@v4
         with:
           name: Spotify-Widget-Setup
           path: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/latest.yml
+            rust/dist/*.exe
+            rust/dist/latest.yml
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/*.exe
-            dist/*.blockmap
-            dist/latest.yml
+            rust/dist/*.exe
+            rust/dist/latest.yml
           generate_release_notes: true

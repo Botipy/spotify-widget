@@ -1,0 +1,46 @@
+// Teksty procesu głównego (te same co w renderer/i18n.js). Interfejs w oknach tłumaczy się po stronie JS.
+pub fn t(lang: &str, key: &str) -> &'static str {
+    let (en, pl) = match key {
+        "tokenError" => ("Token error", "Błąd tokena"),
+        "loginTimeout" => ("Sign-in timed out", "Upłynął czas logowania"),
+        "loginClose" => ("You can close this tab.", "Możesz zamknąć tę kartę."),
+        "loginFailed" => ("Sign-in failed", "Logowanie nie powiodło się"),
+        "loginError" => ("Sign-in error", "Błąd logowania"),
+        "loginOk" => ("Signed in to Spotify Widget ✔", "Zalogowano w Spotify Widget ✔"),
+        "portBusy" => ("Port 8888 is in use", "Port 8888 zajęty"),
+        "noClientId" => ("Missing Client ID", "Brak Client ID"),
+        "notTester" => (
+            "Your account is not on the app's tester list. Ask the author to add your email in the Spotify dashboard.",
+            "Twojego konta nie ma na liście testerów aplikacji. Poproś autora o dodanie Twojego e-maila w panelu Spotify.",
+        ),
+        "rateLimit" => ("Spotify is temporarily rate limiting requests. Try again in a moment.", "Spotify chwilowo ogranicza zapytania. Spróbuj za chwilę."),
+        "noNet" => ("No internet connection", "Brak połączenia z internetem"),
+        "errN" => ("Error", "Błąd"),
+        "notTrack" => ("This is not a track", "To nie jest utwór"),
+        "notPlaylist" => ("This is not a playlist", "To nie jest playlista"),
+        "noDevice" => ("No device. Start Spotify on your computer.", "Brak urządzenia. Uruchom Spotify na komputerze."),
+        "restricted" => (
+            "Spotify does not share the tracks of this playlist (only your own or shared ones). You can still play it as a whole.",
+            "Spotify nie udostępnia utworów tej playlisty (tylko własne lub współdzielone). Możesz ją odtworzyć w całości.",
+        ),
+        "updOnlyInstalled" => ("Updates only work in the installed version.", "Aktualizacje działają tylko w zainstalowanej wersji."),
+        "trayAutoUpd" => ("Update automatically on start", "Aktualizuj automatycznie przy starcie"),
+        "trayInstall" => ("Install update and restart", "Zainstaluj aktualizację i zrestartuj"),
+        "trayCheck" => ("Check for updates", "Sprawdź aktualizacje"),
+        "updCheckFail" => ("Could not check for updates", "Nie udało się sprawdzić aktualizacji"),
+        "updDownloading" => ("Downloading update {v}…", "Pobieram aktualizację {v}…"),
+        "updLatest" => ("You have the latest version ({v})", "Masz najnowszą wersję ({v})"),
+        "updInstalling" => ("Update {v}: installing and restarting…", "Aktualizacja {v}: instaluję i restartuję…"),
+        "updReady" => ("Update {v} is ready. It will install when you quit.", "Aktualizacja {v} gotowa. Zainstaluje się po zamknięciu."),
+        "trayToggle" => ("Show / hide panel", "Pokaż / ukryj panel"),
+        "traySettings" => ("Appearance & settings…", "Wygląd i ustawienia…"),
+        "trayOnTop" => ("Always on top", "Zawsze na wierzchu"),
+        "trayAutostart" => ("Launch with Windows", "Uruchamiaj z Windowsem"),
+        "trayVersion" => ("Version", "Wersja"),
+        "trayLogout" => ("Sign out of Spotify", "Wyloguj ze Spotify"),
+        "trayQuit" => ("Quit", "Zamknij"),
+        "settingsTitle" => ("Spotify Widget – Settings", "Spotify Widget – Ustawienia"),
+        _ => ("", ""),
+    };
+    if lang == "pl" { pl } else { en }
+}
